@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Case for Canada's Tech Sector | A Visual Analysis</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="An interactive visual analysis of the wealth gap between US and Canada tech sectors, adapted from the Boland Framework.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+    <style>
+        :root {
+            --navy: #1a2744;     /* US */
+            --red: #c0392b;      /* Canada */
+            --gold: #d4a843;     /* Accents */
+            --bg-dark: #0f172a;
+            --bg-light: #ffffff;
+            --bg-muted: #f1f5f9;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-light: #ffffff;
+            --font-main: 'Inter', sans-serif;
+            --section-padding: 140px 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-main);
+            background-color: var(--bg-light);
+            line-height: 1.6;
+            font-size: 18px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+            line-height: 1.1;
+            font-weight: 800;
+        }
+
+        h1 { font-size: clamp(3rem, 10vw, 5.5rem); letter-spacing: -3px; }
+        h2 { font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: 2rem; letter-spacing: -2px; }
+        h3 { font-size: 2rem; margin-bottom: 1rem; letter-spacing: -1px; }
+
+        p { margin-bottom: 1.8rem; color: var(--text-muted); max-width: 750px; font-weight: 400; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        section {
+            padding: var(--section-padding);
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Slider Polish */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -8px;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        /* Hero Section */
+        #hero {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text-light);
+            text-align: center;
+            border-bottom: none;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #hero h1 { margin-bottom: 1.5rem; font-weight: 800; line-height: 1; }
+        #hero p { color: rgba(255,255,255,0.7); margin: 0 auto 3rem; max-width: 700px; font-size: 1.25rem; }
+        #hero .attribution { font-weight: 600; color: var(--gold); text-transform: uppercase; letter-spacing: 3px; font-size: 0.85rem; margin-bottom: 2rem; }
+
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            opacity: 0.7;
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0) translateX(-50%);}
+            40% {transform: translateY(-10px) translateX(-50%);}
+            60% {transform: translateY(-5px) translateX(-50%);}
+        }
+
+        /* Stats Typography */
+        .big-stat {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        /* Grids */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--gold);
+        }
+
+        .card h4 {
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .card .stat {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        /* Comparison Section */
+        .side-by-side {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        /* Viz Containers */
+        .viz {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        .chart-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* Flow Diagram */
+        #flywheel-container {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 4rem 0;
+            position: relative;
+        }
+
+        /* Table Styles */
+        .data-tables {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid var(--text-main);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        .company-name { font-weight: 600; }
+        .market-cap { text-align: right; font-family: monospace; font-size: 1.1rem; }
+
+        /* Sankey */
+        .sankey-viz {
+            height: 600px;
+            outline: none;
+        }
+
+        .node rect {
+            fill-opacity: 0.9;
+            shape-rendering: crispEdges;
+        }
+
+        .node text {
+            pointer-events: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .link {
+            fill: none;
+            stroke: #000;
+            stroke-opacity: 0.15;
+        }
+
+        .link:hover {
+            stroke-opacity: 0.3;
+        }
+
+        /* Scorecard */
+        .scorecard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .score-column {
+            padding: 4rem;
+        }
+
+        .score-column.working { background-color: #f0fdf4; border-right: 1px solid var(--border); }
+        .score-column.failing { background-color: #fef2f2; }
+
+        .score-list {
+            list-style: none;
+        }
+
+        .score-item {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .score-item h5 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-main); }
+        .score-item p { font-size: 0.9rem; margin: 0; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2.2rem; }
+            .grid-3, .side-by-side, .data-tables, .scorecard {
+                grid-template-columns: 1fr;
+            }
+            .score-column { padding: 2rem; }
+        }
+
+        /* Animation utilities */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .floating-label {
+            position: absolute;
+            background: rgba(255,255,255,0.9);
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="tooltip" class="floating-label"></div>
+
+    <!-- Section 1: Title -->
+    <section id="hero" class="full-height">
+        <div class="container">
+            <div class="attribution reveal">Research Analysis | Jan 2026</div>
+            <h1 class="reveal">The US vs. Canada Tech Wealth Gap</h1>
+            <p class="reveal">How two neighboring economies diverged — and the trillion-dollar opportunity hidden in the pipeline.</p>
+            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.5;">Note: All values in USD unless otherwise stated.</div>
+            <div class="scroll-indicator reveal">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13l5 5 5-5m0-7l5 5 5-5"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: The Divergence -->
+    <section id="divergence">
+        <div class="container">
+            <h2 class="reveal">The Divergence</h2>
+            <div class="side-by-side">
+                <div class="reveal">
+                    <div class="chart-label">GDP Per Capita Gap (2014 vs 2024)</div>
+                    <div id="gdp-chart" class="viz"></div>
+                    <p>The gap has widened from 24% to 58% in just a decade.</p>
+                </div>
+                <div class="reveal">
+                    <div class="chart-label">Net Household Wealth Per Capita</div>
+                    <div id="wealth-chart" class="viz"></div>
+                    <p>US $621K vs Canada $560K. A significant but narrower disparity than public equity.</p>
+                </div>
+            </div>
+            <div class="reveal" style="text-align: center; margin-top: 4rem;">
+                <p class="big-stat" style="color: var(--red); max-width: none;">58%</p>
+                <h3 style="margin-bottom: 0;">The widest US-Canada economic divergence since 1945.</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Contributing Factors -->
+    <section id="factors">
+        <div class="container">
+            <h2 class="reveal">Why is Canada falling behind?</h2>
+            <div class="grid-3">
+                <div class="card reveal">
+                    <h4>Productivity</h4>
+                    <div class="stat">30% <span style="font-size: 1rem; font-weight: 400;">below US</span></div>
+                    <p>Canada's labour productivity has collapsed relative to the OECD average since 1970.</p>
+                </div>
+                <div class="card reveal">
+                    <h4>Brain Drain</h4>
+                    <div class="stat">66% <span style="font-size: 1rem; font-weight: 400;">leave</span></div>
+                    <p>Two-thirds of software engineering graduates end up working outside of Canada.</p>
+                </div>
+                <div class="card reveal">
+                    <h4>R&D Spending</h4>
+                    <div class="stat">2nd Last <span style="font-size: 1rem; font-weight: 400;">in G7</span></div>
+                    <p>Canada is the only G7 country with declining R&D investment over 20 years.</p>
+                </div>
+                <div class="card reveal">
+                    <h4>Resources</h4>
+                    <div class="stat">Dutch Disease</div>
+                    <p>Over-reliance on commodity exports creates high vulnerability to price shocks.</p>
+                </div>
+                <div class="card reveal">
+                    <h4>Proximity</h4>
+                    <div class="stat">Frictionless</div>
+                    <p>Unlike the UK, Canada's proximity to SV makes emigration a low-barrier choice.</p>
+                </div>
+                <div class="card reveal">
+                    <h4>Housing</h4>
+                    <div class="stat">Uncoupled</div>
+                    <p>Prices have detached from middle-class wages, pricing out young talent.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: The Core Argument -->
+    <section id="argument" class="full-height">
+        <div class="container">
+            <div style="max-width: 900px; margin: 0 auto; text-align: center;">
+                <h2 class="reveal" style="font-size: clamp(2rem, 5vw, 3rem);">"The #1 systemic failure is the inability to capture equity value as companies scale."</h2>
+                <div id="pipeline-viz" class="reveal" style="margin-top: 5rem;">
+                    <!-- SVG built in JS -->
+                </div>
+                <p class="reveal" style="margin: 2rem auto; font-size: 1.1rem;">While Canada produces world-class talent and startups, the <strong>"leaky pipeline"</strong> drain happens at the scaling and liquidity stages.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Public Tech Companies — The 76:1 Gap -->
+    <section id="gap">
+        <div class="container">
+            <h2 class="reveal">The 76:1 Gap</h2>
+            <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 4rem; align-items: center;">
+                <div class="reveal">
+                    <p>When we look at the value of public technology companies, the disparity isn't just large—it's visceral. The US top 8 companies are worth $21.7 Trillion. Canada's top 10 are worth $284 Billion.</p>
+                    <div id="bubble-viz" class="viz" style="height: 500px;"></div>
+                </div>
+                <div class="reveal" style="background: var(--bg-muted); padding: 2rem;">
+                    <div class="big-stat" style="font-size: 4rem;">9x</div>
+                    <p style="font-weight: 600; color: var(--text-main);">Even per capita, the US has 9x more public tech value.</p>
+                </div>
+            </div>
+
+            <div class="data-tables reveal">
+                <div>
+                    <h3>US Top 8 (USD)</h3>
+                    <table>
+                        <thead><tr><th>Company</th><th style="text-align: right;">Market Cap</th></tr></thead>
+                        <tbody id="us-table-body"></tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3>Canada Top 10 (USD)</h3>
+                    <table>
+                        <thead><tr><th>Company</th><th style="text-align: right;">Market Cap</th></tr></thead>
+                        <tbody id="ca-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="margin-top: 6rem;" class="reveal">
+                <h3>The Fallen</h3>
+                <p>Canada once had anchors that could have matched the global giants. Their decline represents billions in lost national wealth.</p>
+                <div id="fallen-viz" class="viz" style="height: 200px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Flow of Funds US -->
+    <section id="flow-us">
+        <div class="container">
+            <h2 class="reveal" style="color: var(--navy);">How Tech Creates Wealth: The US Model</h2>
+            <p>Tracking $32 Trillion in value over 10 years. Notice the massive funnel into Public Equity and Household Savings.</p>
+            <div id="sankey-us" class="sankey-viz reveal"></div>
+            <div class="reveal" style="margin-top: 2rem; background: var(--navy); color: white; padding: 2rem; display: inline-block;">
+                <div class="stat" style="font-size: 1.5rem;">Net contribution: ~$32T over 10 years</div>
+                <div style="opacity: 0.8;">That's ~$117,000 per person.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 7: Flow of Funds Canada -->
+    <section id="flow-ca">
+        <div class="container">
+            <h2 class="reveal" style="color: var(--red);">How Tech Creates Wealth: The Canadian Model</h2>
+            <p>Tracking ~$1.3 Trillion. The flows are visibly thinner. The Public Equity pipe is the most significant bottleneck.</p>
+            <div id="sankey-ca" class="sankey-viz reveal"></div>
+            <div class="reveal" style="margin-top: 2rem; background: var(--red); color: white; padding: 2rem; display: inline-block;">
+                <div class="stat" style="font-size: 1.5rem;">Net contribution: ~$1.3T over 10 years</div>
+                <div style="opacity: 0.8;">That's ~$42,000 per person.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 8: Per Capita Comparison -->
+    <section id="per-capita">
+        <div class="container">
+            <h2 class="reveal">The Per Capita Reality</h2>
+            <p>Comparing value delivered to the average citizen over a decade. While earnings are comparable, the equity gap is where the system breaks down.</p>
+            <div id="comparison-bar-viz" class="viz" style="height: 500px;"></div>
+        </div>
+    </section>
+
+    <!-- Section 9: VC Ownership -->
+    <section id="vc">
+        <div class="container">
+            <h2 class="reveal">The Ownership Problem</h2>
+            <p>As startups scale, Canadian capital disappears. By the time companies reach the "mega-round" stage (>$50M), domestic investors only provide 14% of the capital.</p>
+            <div id="vc-viz" class="viz" style="height: 400px;"></div>
+            <h3 class="reveal" style="margin-top: 2rem; text-align: center; color: var(--gold);">"Canadian founders raise capital. US investors capture the returns."</h3>
+        </div>
+    </section>
+
+    <!-- Section 10: Policy Scorecard -->
+    <section id="policy" style="padding: 0; background: #fff;">
+        <div class="scorecard">
+            <div class="score-column working reveal">
+                <h3>What's Working</h3>
+                <ul class="score-list">
+                    <li class="score-item">
+                        <h5>SR&ED Tax Credits</h5>
+                        <p>35% refundable credits ($4.2B/yr). World class early-stage support.</p>
+                    </li>
+                    <li class="score-item">
+                        <h5>Global Talent Stream</h5>
+                        <p>10-14 day visa processing. Best-in-class talent acquisition loop.</p>
+                    </li>
+                    <li class="score-item">
+                        <h5>IRAP Support</h5>
+                        <p>Direct funding for SMEs ($500M/yr). Low-friction innovation grants.</p>
+                    </li>
+                    <li class="score-item">
+                        <h5>STEM Draws</h5>
+                        <p>Aggressive immigration category targeting for tech skills.</p>
+                    </li>
+                </ul>
+            </div>
+            <div class="score-column failing reveal">
+                <h3>What's Failing</h3>
+                <ul class="score-list">
+                    <li class="score-item">
+                        <h5>Pension Engagement</h5>
+                        <p>The "Maple 8" are pulling back from domestic venture capital.</p>
+                    </li>
+                    <li class="score-item">
+                        <h5>The IPO Pipeline</h5>
+                        <p>Only 1 tech IPO on the TSX in 2023. The window is effectively closed.</p>
+                    </li>
+                    <li class="score-item">
+                        <h5>Brain Drain</h5>
+                        <p>66% of software engineering graduates still look south for opportunities.</p>
+                    </li>
+                    <li class="score-item">
+                        <h5>Equity Tax Policy</h5>
+                        <p>Stock option and capital gains changes discourage high-risk founding.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 12: Opportunity -->
+    <section id="opportunity" style="background: var(--navy); color: white;">
+        <div class="container">
+            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+                <h2 class="reveal">The $1.5T Opportunity</h2>
+                <h3 class="reveal" style="opacity: 0.8; font-weight: 300;">Closing half the wealth gap would add $1.5 Trillion in new national wealth over 10 years.</h3>
+                
+                <div class="grid-3" style="text-align: left; color: var(--text-main);">
+                    <div class="card reveal"><h4>Lever 1</h4><div class="stat" style="font-size: 1.5rem;">Scale VC</div><p>Grow domestic VC to $20B+/yr.</p></div>
+                    <div class="card reveal"><h4>Lever 2</h4><div class="stat" style="font-size: 1.5rem;">IPO Pipeline</div><p>Make the TSX a credible tech venue.</p></div>
+                    <div class="card reveal"><h4>Lever 3</h4><div class="stat" style="font-size: 1.5rem;">Median Pay</div><p>Bridge the $71K to $130K gap.</p></div>
+                </div>
+
+                <div class="glass-card reveal" style="margin-top: 4rem;">
+                    <h3>The $1 Trillion Lever</h3>
+                    <p style="color: white; opacity: 0.8; margin: 1rem auto; max-width: 600px;">If Canada closes <span id="gap-percent" style="color: var(--gold); font-weight: 700;">50</span>% of the wealth gap, it gains:</p>
+                    <div class="big-stat" id="gain-stat" style="color: var(--gold); font-size: 6rem; line-height: 1;">$1.5T</div>
+                    <input type="range" id="gap-slider" min="0" max="100" value="50" style="margin-top: 3rem;">
+                    <p style="font-size: 0.9rem; color: white; opacity: 0.6; margin-top: 1.5rem;">Move the slider to see the impact of systemic policy changes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="tooltip" style="position: absolute; display: none; background: white; padding: 12px; border: 1px solid #ddd; border-radius: 6px; pointer-events: none; font-size: 13px; font-weight: 500; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 10000; color: #111;"></div>
+
+    <!-- Footer -->
+    <footer style="padding: 60px 20px; text-align: center; border-top: 1px solid var(--border);">
+        <div class="container">
+            <p style="margin: 0 auto 2rem; font-size: 0.9rem;">Sources: World Bank, Statistics Canada, BLS, CVCA, Pitchbook, Original Boland Framework (2026).</p>
+            <div style="color: var(--text-muted); font-size: 0.8rem;">&copy; 2026 | Visualized with Antigravity</div>
+        </div>
+    </footer>
+
+    <script>
+        // Data Definition
+        const data = {
+            gdp: [
+                { year: 2014, us: 55000, ca: 44000 },
+                { year: 2024, us: 85810, ca: 54340 }
+            ],
+            wealth: [
+                { country: "US", amount: 621000, color: '#1a2744' },
+                { country: "Canada", amount: 560000, color: '#c0392b' }
+            ],
+            companies: {
+                us: [
+                    { name: "NVIDIA", cap: 4453 },
+                    { name: "Apple", cap: 3715 },
+                    { name: "Alphabet", cap: 3646 },
+                    { name: "Microsoft", cap: 2972 },
+                    { name: "Amazon", cap: 2273 },
+                    { name: "Meta", cap: 1587 },
+                    { name: "Broadcom", cap: 1527 },
+                    { name: "Tesla", cap: 1484 }
+                ],
+                ca: [
+                    { name: "Shopify", cap: 160.5 },
+                    { name: "Constellation", cap: 45.9 },
+                    { name: "Celestica", cap: 30.3 },
+                    { name: "CGI Group", cap: 15.4 },
+                    { name: "Topicus.com", cap: 7.6 },
+                    { name: "Descartes", cap: 6.2 },
+                    { name: "OpenText", cap: 5.8 },
+                    { name: "Nuvei", cap: 4.8 },
+                    { name: "MDA Space", cap: 4.0 },
+                    { name: "Kinaxis", cap: 3.7 }
+                ]
+            },
+            perCapita: [
+                { metric: "Gross Tech Income", us: 22197, ca: 27375 },
+                { metric: "Net Earnings (10yr)", us: 15207, ca: 19425 },
+                { metric: "Public Equity Wealth", us: 90144, ca: 7975 },
+                { metric: "Unicorn Wealth", us: 8405, ca: 6250 },
+                { metric: "Capital Gains Tax", us: 690, ca: 175 },
+                { metric: "Corporation Tax", us: 4050, ca: 1500 },
+                { metric: "Payroll Taxes", us: 6992, ca: 7925 }
+            ],
+            vc: [
+                { size: "<$5M", ca: 68, foreign: 32 },
+                { size: "$5-20M", ca: 40, foreign: 60 },
+                { size: "$20-50M", ca: 31, foreign: 69 },
+                { size: ">$50M", ca: 14, foreign: 86 }
+            ],
+            sankeyUS: {
+                nodes: [
+                    { name: "Univ R&D ($307B)" },
+                    { name: "Workforce ($7.7T)" },
+                    { name: "VC ($1.9T)" },
+                    { name: "Scaling Cos" },
+                    { name: "Public Equity ($31T)" },
+                    { name: "HH Wealth ($15T)" },
+                    { name: "Total Tax ($12.9T)" }
+                ],
+                links: [
+                    { source: 0, target: 1, value: 307 },
+                    { source: 1, target: 3, value: 5400 },
+                    { source: 1, target: 6, value: 2300 },
+                    { source: 2, target: 3, value: 1900 },
+                    { source: 3, target: 4, value: 25000 },
+                    { source: 4, target: 5, value: 15300 },
+                    { source: 4, target: 6, value: 1600 }
+                ]
+            },
+            sankeyCA: {
+                nodes: [
+                    { name: "Univ R&D ($29B)" },
+                    { name: "Workforce ($1.1T)" },
+                    { name: "VC ($50B)" },
+                    { name: "Scaling Cos" },
+                    { name: "Public Equity ($0.3T)" },
+                    { name: "HH Wealth ($0.2T)" },
+                    { name: "Total Tax ($0.4T)" }
+                ],
+                links: [
+                    { source: 0, target: 1, value: 29 },
+                    { source: 1, target: 3, value: 777 },
+                    { source: 1, target: 6, value: 317 },
+                    { source: 2, target: 3, value: 50 },
+                    { source: 3, target: 4, value: 320 },
+                    { source: 4, target: 5, value: 150 },
+                    { source: 4, target: 6, value: 60 }
+                ]
+            },
+            fallen: [
+                { name: "Nortel", peak: 398, current: 0, year: 2000, event: "Bankruptcy 2009" },
+                { name: "BlackBerry", peak: 83, current: 2, year: 2008, event: "Peak Value" },
+                { name: "Slack", peak: 27, current: 27, year: 2020, event: "Sold to Salesforce (US)" }
+            ]
+        };
+
+        // Scroll Reveal Observer
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    if (entry.target.id === 'divergence') drawDivergenceCharts();
+                    if (entry.target.id === 'argument') drawPipeline();
+                    if (entry.target.id === 'gap') {
+                        drawBubbles();
+                        drawFallen();
+                    }
+                    if (entry.target.id === 'flow-us') drawSankey('sankey-us', 'us');
+                    if (entry.target.id === 'flow-ca') drawSankey('sankey-ca', 'ca');
+                    if (entry.target.id === 'per-capita') drawComparisonBars();
+                    if (entry.target.id === 'vc') drawVCStack();
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal, section').forEach(el => observer.observe(el));
+
+        // Initial Table Populating
+        const usTable = document.getElementById('us-table-body');
+        data.companies.us.forEach(c => {
+            usTable.innerHTML += `<tr><td class="company-name">${c.name}</td><td class="market-cap">$${c.cap}B</td></tr>`;
+        });
+        const caTable = document.getElementById('ca-table-body');
+        data.companies.ca.forEach(c => {
+            caTable.innerHTML += `<tr><td class="company-name">${c.name}</td><td class="market-cap">$${c.cap.toFixed(1)}B</td></tr>`;
+        });
+
+        // Helper: Tooltip
+        const tooltip = d3.select("#tooltip");
+
+        function showTooltip(event, content) {
+            tooltip.style("display", "block")
+                .style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 10) + "px")
+                .html(content);
+        }
+
+        function hideTooltip() {
+            tooltip.style("display", "none");
+        }
+
+        // --- D3 CHART FUNCTIONS ---
+
+        function drawDivergenceCharts() {
+            const container = d3.select("#gdp-chart");
+            if (container.select("svg").size() > 0) return;
+
+            const width = container.node().clientWidth;
+            const height = container.node().clientHeight;
+            const margin = { top: 20, right: 30, bottom: 40, left: 50 };
+
+            const svg = container.append("svg").attr("width", width).attr("height", height);
+            
+            const x0 = d3.scaleBand().domain([2014, 2024]).range([margin.left, width - margin.right]).paddingInner(0.2);
+            const x1 = d3.scaleBand().domain(['us', 'ca']).range([0, x0.bandwidth()]).padding(0.05);
+            const y = d3.scaleLinear().domain([0, 90000]).range([height - margin.bottom, margin.top]);
+
+            svg.append("g").attr("transform", `translate(0,${height - margin.bottom})`).call(d3.axisBottom(x0).tickFormat(d => d));
+            svg.append("g").attr("transform", `translate(${margin.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => '$' + d/1000 + 'k'));
+
+            const yearGroups = svg.selectAll(".year-group").data(data.gdp).enter().append("g")
+                .attr("transform", d => `translate(${x0(d.year)},0)`);
+
+            yearGroups.selectAll("rect.us").data(d => [{val: d.us, label: 'US'}]).join("rect")
+                .attr("x", x1('us')).attr("y", y(0)).attr("width", x1.bandwidth()).attr("height", 0)
+                .attr("fill", '--navy').style("fill", 'var(--navy)')
+                .on("mouseover", function(e, d) { showTooltip(e, `US GDP per capita: $${d.val.toLocaleString()}`); })
+                .on("mouseout", hideTooltip)
+                .transition().duration(800).attr("y", d => y(d.val)).attr("height", d => height - margin.bottom - y(d.val));
+
+            yearGroups.selectAll("rect.ca").data(d => [{val: d.ca, label: 'Canada'}]).join("rect")
+                .attr("x", x1('ca')).attr("y", y(0)).attr("width", x1.bandwidth()).attr("height", 0)
+                .attr("fill", '--red').style("fill", 'var(--red)')
+                .on("mouseover", function(e, d) { showTooltip(e, `Canada GDP per capita: $${d.val.toLocaleString()}`); })
+                .on("mouseout", hideTooltip)
+                .transition().duration(800).delay(200).attr("y", d => y(d.val)).attr("height", d => height - margin.bottom - y(d.val));
+
+            // Wealth chart
+            const containerW = d3.select("#wealth-chart");
+            if (containerW.select("svg").size() > 0) return;
+            const svgW = containerW.append("svg").attr("width", width).attr("height", height);
+            const xW = d3.scaleBand().domain(['US', 'Canada']).range([margin.left, width - margin.right]).padding(0.4);
+            const yW = d3.scaleLinear().domain([0, 700000]).range([height - margin.bottom, margin.top]);
+
+            svgW.append("g").attr("transform", `translate(0,${height - margin.bottom})`).call(d3.axisBottom(xW));
+            
+            svgW.selectAll("rect").data(data.wealth).join("rect")
+                .attr("x", d => xW(d.country)).attr("y", yW(0)).attr("width", xW.bandwidth()).attr("height", 0)
+                .attr("fill", d => d.color)
+                .on("mouseover", function(e, d) { showTooltip(e, `${d.country} Wealth: $${d.amount.toLocaleString()}`); })
+                .on("mouseout", hideTooltip)
+                .transition().duration(1000).attr("y", d => yW(d.amount)).attr("height", d => height - margin.bottom - yW(d.amount));
+        }
+
+        function drawPipeline() {
+            const container = d3.select("#pipeline-viz");
+            if (container.select("svg").size() > 0) return;
+
+            const width = 800;
+            const height = 200;
+            const svg = container.append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", "100%");
+
+            const steps = [
+                { label: "R&D", status: "ok" },
+                { label: "Talent", status: "ok" },
+                { label: "Startups", status: "ok" },
+                { label: "VC", status: "leak" },
+                { label: "Scaling", status: "leak" },
+                { label: "Liquidity", status: "leak" },
+                { label: "Wealth", status: "leak" }
+            ];
+
+            const pipeY = height / 2 - 10;
+            const pipeHeight = 20;
+
+            steps.forEach((step, i) => {
+                const x = 50 + i * (width - 100) / (steps.length - 1);
+                
+                // Draw Pipe Segment
+                if (i < steps.length - 1) {
+                    const nextX = 50 + (i + 1) * (width - 100) / (steps.length - 1);
+                    svg.append("rect")
+                        .attr("x", x)
+                        .attr("y", pipeY)
+                        .attr("width", 0)
+                        .attr("height", pipeHeight)
+                        .attr("fill", "#e2e8f0")
+                        .transition().delay(i * 200).duration(500)
+                        .attr("width", nextX - x);
+                }
+
+                // Draw Junctions
+                const junction = svg.append("circle")
+                    .attr("cx", x)
+                    .attr("cy", height / 2)
+                    .attr("r", 0)
+                    .attr("fill", step.status === 'ok' ? "#22c55e" : "#ef4444")
+                    .style("filter", "drop-shadow(0 0 5px " + (step.status === 'ok' ? "#22c55e" : "#ef4444") + ")");
+                
+                junction.transition().delay(i * 200).duration(600).ease(d3.easeBackOut).attr("r", 12);
+
+                if (step.status === 'leak') {
+                    // Drip animation
+                    for(let d=0; d<3; d++) {
+                        svg.append("circle")
+                            .attr("cx", x)
+                            .attr("cy", height / 2)
+                            .attr("r", 3)
+                            .attr("fill", "#ef4444")
+                            .attr("opacity", 0)
+                            .transition()
+                            .delay(i * 200 + d * 600)
+                            .duration(1500)
+                            .on("start", function repeat() {
+                                d3.select(this)
+                                    .attr("cy", height/2)
+                                    .attr("opacity", 1)
+                                    .transition()
+                                    .duration(1500)
+                                    .attr("cy", height/2 + 40)
+                                    .attr("opacity", 0)
+                                    .on("end", repeat);
+                            });
+                    }
+                    
+                    svg.append("path")
+                        .attr("d", `M ${x-5} ${height/2+20} L ${x} ${height/2+30} L ${x+5} ${height/2+20}`)
+                        .attr("fill", "none")
+                        .attr("stroke", "#ef4444")
+                        .attr("stroke-width", 2)
+                        .attr("opacity", 0)
+                        .transition().delay(i*200 + 400).duration(500).attr("opacity", 0.5);
+                }
+
+                svg.append("text")
+                    .attr("x", x)
+                    .attr("y", height / 2 - 30)
+                    .text(step.label)
+                    .attr("text-anchor", "middle")
+                    .attr("font-size", "14px")
+                    .attr("font-weight", "800")
+                    .attr("fill", "#1e293b")
+                    .attr("opacity", 0)
+                    .transition().delay(i * 200).duration(500).attr("opacity", 1);
+            });
+        }
+
+        function drawBubbles() {
+            const container = d3.select("#bubble-viz");
+            if (container.select("svg").size() > 0) return;
+
+            const width = container.node().clientWidth;
+            const height = 500;
+            const svg = container.append("svg").attr("width", width).attr("height", height);
+
+            const usTotal = 21700;
+            const caTotal = 284;
+            
+            const rScale = d3.scaleSqrt().domain([0, usTotal]).range([0, 180]);
+            const g = svg.append("g").attr("transform", `translate(${width/2}, ${height/2})`);
+
+            const usG = g.append("g").attr("transform", "translate(-120, 0)");
+            usG.append("circle").attr("r", 0).attr("fill", "var(--navy)").attr("opacity", 0.9)
+                .on("mouseover", (e) => showTooltip(e, "US Top 8: $21.7 Trillion"))
+                .on("mouseout", hideTooltip)
+                .transition().duration(1000).attr("r", rScale(usTotal));
+            usG.append("text").attr("y", -rScale(usTotal) - 10).attr("text-anchor", "middle")
+                .text("US Top 8: $21.7T").attr("font-weight", "700");
+
+            const caG = g.append("g").attr("transform", "translate(180, 0)");
+            caG.append("circle").attr("r", 0).attr("fill", "var(--red)").attr("opacity", 0.9)
+                .on("mouseover", (e) => showTooltip(e, "Canada Top 10: $284 Billion"))
+                .on("mouseout", hideTooltip)
+                .transition().duration(1000).delay(500).attr("r", rScale(caTotal));
+            caG.append("text").attr("y", 20).attr("text-anchor", "middle")
+                .text("Canada: $284B").attr("font-size", "12px").attr("font-weight", "700");
+        }
+
+        function drawFallen() {
+            const container = d3.select("#fallen-viz");
+            if (container.select("svg").size() > 0) return;
+
+            const width = container.node().clientWidth;
+            const height = 250;
+            const margin = { left: 80, right: 80 };
+            const svg = container.append("svg").attr("width", width).attr("height", height);
+
+            const xScale = d3.scaleLinear().domain([1995, 2025]).range([margin.left, width - margin.right]);
+            const yScale = d3.scaleSqrt().domain([0, 400]).range([0, 70]);
+
+            svg.append("line").attr("x1", margin.left).attr("y1", height - 50).attr("x2", width - margin.right).attr("y2", height - 50).attr("stroke", "#eee").attr("stroke-width", 2);
+
+            data.fallen.forEach((d, i) => {
+                const g = svg.append("g").attr("transform", `translate(${xScale(d.year)}, ${height - 50})`);
+                
+                const circle = g.append("circle")
+                    .attr("r", 0)
+                    .attr("fill", "var(--red)")
+                    .attr("opacity", 0.4)
+                    .on("mouseover", (e) => showTooltip(e, `<strong>${d.name}</strong><br>Peak Cap: $${d.peak}B<br>${d.event}`))
+                    .on("mouseout", hideTooltip);
+                
+                circle.transition().delay(i * 300).duration(1200).ease(d3.easeElasticOut).attr("r", yScale(d.peak));
+                
+                // Pulsing effect
+                function pulse() {
+                    circle.transition()
+                        .duration(2000)
+                        .attr("opacity", 0.2)
+                        .transition()
+                        .duration(2000)
+                        .attr("opacity", 0.4)
+                        .on("end", pulse);
+                }
+                pulse();
+                
+                g.append("text").attr("y", -yScale(d.peak) - 20).attr("text-anchor", "middle").attr("font-size", "14px").attr("font-weight", "800").text(d.name);
+                g.append("text").attr("y", 20).attr("text-anchor", "middle").attr("font-size", "11px").attr("fill", "#666").text(`${d.year} Peak`);
+            });
+        }
+
+        function drawSankey(id, type) {
+            const container = d3.select("#" + id);
+            if (container.select("svg").size() > 0) return;
+
+            const width = container.node().clientWidth;
+            const height = 600;
+            const svg = container.append("svg").attr("width", width).attr("height", height);
+
+            const sankey = d3.sankey()
+                .nodeWidth(24)
+                .nodePadding(60)
+                .extent([[10, 10], [width - 160, height - 10]]);
+
+            const graphData = (type === 'us') ? data.sankeyUS : data.sankeyCA;
+            let graph = JSON.parse(JSON.stringify(graphData));
+
+            const {nodes, links} = sankey(graph);
+
+            svg.append("g")
+                .selectAll("rect")
+                .data(nodes)
+                .join("rect")
+                .attr("x", d => d.x0)
+                .attr("y", d => d.y0)
+                .attr("height", d => Math.max(2, d.y1 - d.y0))
+                .attr("width", d => d.x1 - d.x0)
+                .attr("fill", type === 'us' ? 'var(--navy)' : 'var(--red)')
+                .attr("opacity", 0.9)
+                .on("mouseover", (e, d) => showTooltip(e, d.name))
+                .on("mouseout", hideTooltip);
+
+            svg.append("g")
+                .attr("fill", "none")
+                .selectAll("path")
+                .data(links)
+                .join("path")
+                .attr("d", d3.sankeyLinkHorizontal())
+                .attr("stroke", type === 'us' ? 'var(--navy)' : 'var(--red)')
+                .attr("stroke-width", d => Math.max(1, d.width))
+                .attr("opacity", 0.2);
+
+            svg.append("g")
+                .selectAll("text")
+                .data(nodes)
+                .join("text")
+                .attr("x", d => d.x0 < width / 2 ? d.x1 + 12 : d.x0 - 12)
+                .attr("y", (d, i) => {
+                    // Primitive collision avoidance for right-side labels
+                    let y = (d.y1 + d.y0) / 2;
+                    if (d.x0 > width / 2 && nodes[i-1] && Math.abs(y - (nodes[i-1].y1 + nodes[i-1].y0)/2) < 20) {
+                        return y + 10;
+                    }
+                    return y;
+                })
+                .attr("dy", "0.35em")
+                .attr("text-anchor", d => d.x0 < width / 2 ? "start" : "end")
+                .text(d => d.name)
+                .style("font-size", "13px")
+                .style("font-weight", "700")
+                .style("fill", "#0f172a");
+        }
+
+
+        // Opportunity Calculator Logic
+        const slider = document.getElementById('gap-slider');
+        if (slider) {
+            slider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                document.getElementById('gap-percent').innerText = val;
+                const gain = (val / 100) * 3000; // Simplified formula: 100% gap closure = $3T gain
+                document.getElementById('gain-stat').innerText = `$${(gain/1000).toFixed(1)}T`;
+            });
+        }
+
+        function drawComparisonBars() {
+            const container = d3.select("#comparison-bar-viz");
+            if (container.select("svg").size() > 0) return;
+
+            const width = container.node().clientWidth;
+            const height = 500;
+            const margin = { top: 40, right: 30, bottom: 40, left: 180 };
+
+            const svg = container.append("svg").attr("width", width).attr("height", height);
+
+            const y = d3.scaleBand().domain(data.perCapita.map(d => d.metric)).range([margin.top, height - margin.bottom]).padding(0.3);
+            const x = d3.scaleLinear().domain([0, 100000]).range([margin.left, width - margin.right]);
+
+            svg.append("g").attr("transform", `translate(${margin.left},0)`).call(d3.axisLeft(y).tickSize(0)).call(g => g.select(".domain").remove());
+
+            const barGroups = svg.selectAll(".bar-group").data(data.perCapita).enter().append("g")
+                .attr("transform", d => `translate(0, ${y(d.metric)})`);
+
+            // US Bars
+            barGroups.append("rect").attr("x", margin.left).attr("y", 0).attr("width", 0).attr("height", y.bandwidth()/2 - 2)
+                .attr("fill", "var(--navy)")
+                .on("mouseover", (e, d) => showTooltip(e, `US ${d.metric}: $${d.us.toLocaleString()}`))
+                .on("mouseout", hideTooltip)
+                .transition().duration(1000).attr("width", d => x(d.us) - margin.left);
+
+            // CA Bars
+            barGroups.append("rect").attr("x", margin.left).attr("y", y.bandwidth()/2 + 2).attr("width", 0).attr("height", y.bandwidth()/2 - 2)
+                .attr("fill", "var(--red)")
+                .on("mouseover", (e, d) => showTooltip(e, `Canada ${d.metric}: $${d.ca.toLocaleString()}`))
+                .on("mouseout", hideTooltip)
+                .transition().duration(1000).delay(200).attr("width", d => x(d.ca) - margin.left);
+
+            // Legend
+            svg.append("text").attr("x", margin.left).attr("y", 20).text("US ($)").attr("fill", "var(--navy)").attr("font-weight", "700").attr("font-size", "12px");
+            svg.append("text").attr("x", margin.left + 80).attr("y", 20).text("Canada ($)").attr("fill", "var(--red)").attr("font-weight", "700").attr("font-size", "12px");
+        }
+
+        function drawVCStack() {
+            const container = d3.select("#vc-viz");
+            if (container.select("svg").size() > 0) return;
+
+            const width = container.node().clientWidth;
+            const height = 400;
+            const margin = { top: 40, right: 100, bottom: 40, left: 100 };
+
+            const svg = container.append("svg").attr("width", width).attr("height", height);
+
+            const y = d3.scaleBand().domain(data.vc.map(d => d.size)).range([margin.top, height - margin.bottom]).padding(0.4);
+            const x = d3.scaleLinear().domain([0, 100]).range([margin.left, width - margin.right]);
+
+            svg.append("g").attr("transform", `translate(${margin.left},0)`).call(d3.axisLeft(y).tickSize(0)).call(g => g.select(".domain").remove());
+
+            const rows = svg.selectAll(".row").data(data.vc).enter().append("g")
+                .attr("transform", d => `translate(0, ${y(d.size)})`);
+
+            rows.append("rect").attr("x", margin.left).attr("width", 0).attr("height", y.bandwidth()).attr("fill", "var(--red)")
+                .on("mouseover", (e, d) => showTooltip(e, `${d.ca}% Canadian Owned`))
+                .on("mouseout", hideTooltip)
+                .transition().duration(1000).attr("width", d => x(d.ca) - margin.left);
+
+            rows.append("rect").attr("x", d => x(d.ca)).attr("width", 0).attr("height", y.bandwidth()).attr("fill", "#ddd")
+                .on("mouseover", (e, d) => showTooltip(e, `${d.foreign}% Foreign Owned`))
+                .on("mouseout", hideTooltip)
+                .transition().duration(1000).delay(300).attr("width", d => x(100) - x(d.ca));
+
+            rows.append("text").attr("x", d => x(d.ca / 2)).attr("y", y.bandwidth()/2).attr("dy", "0.35em")
+                .attr("text-anchor", "middle").attr("fill", "white").attr("font-size", "10px").text(d => d.ca + "%");
+        }
+
+
+    </script>
+</body>
+</html>
