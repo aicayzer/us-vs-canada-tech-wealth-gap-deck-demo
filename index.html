@@ -65,8 +65,8 @@
         }
 
         section {
-            padding: var(--section-padding);
-            min-height: 90vh;
+            padding: 80px 20px;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -121,12 +121,33 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            min-height: 100vh;
             position: relative;
+            padding: 0 20px;
         }
 
-        #hero h1 { margin-bottom: 1.5rem; font-weight: 800; line-height: 1; }
-        #hero p { color: rgba(255,255,255,0.7); margin: 0 auto 3rem; max-width: 700px; font-size: 1.25rem; }
-        #hero .attribution { font-weight: 600; color: var(--gold); text-transform: uppercase; letter-spacing: 3px; font-size: 0.85rem; margin-bottom: 2rem; }
+        #hero h1 { 
+            margin-bottom: 1.5rem; 
+            font-weight: 800; 
+            line-height: 1.1;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+        }
+        
+        #hero p { 
+            color: rgba(255,255,255,0.7); 
+            margin: 0 auto 3rem; 
+            max-width: 800px; 
+            font-size: clamp(1.1rem, 3vw, 1.5rem); 
+        }
+        
+        #hero .attribution { 
+            font-weight: 600; 
+            color: var(--gold); 
+            text-transform: uppercase; 
+            letter-spacing: 4px; 
+            font-size: 0.85rem; 
+            margin-bottom: 1rem; 
+        }
 
         #hero::before {
             content: '';
@@ -143,7 +164,7 @@
             left: 50%;
             transform: translateX(-50%);
             animation: bounce 2s infinite;
-            opacity: 0.7;
+            opacity: 0.8;
             z-index: 10;
         }
 
@@ -829,8 +850,8 @@
                 { label: "Wealth", status: "leak" }
             ];
 
-            const pipeY = height / 2 - 10;
-            const pipeHeight = 20;
+            const pipeY = height / 2 - 5;
+            const pipeHeight = 10;
 
             steps.forEach((step, i) => {
                 const x = 50 + i * (width - 100) / (steps.length - 1);
@@ -856,47 +877,48 @@
                     .attr("fill", step.status === 'ok' ? "#22c55e" : "#ef4444")
                     .style("filter", "drop-shadow(0 0 5px " + (step.status === 'ok' ? "#22c55e" : "#ef4444") + ")");
                 
-                junction.transition().delay(i * 200).duration(600).ease(d3.easeBackOut).attr("r", 12);
+                junction.transition().delay(i * 200).duration(600).ease(d3.easeBackOut).attr("r", 8);
 
                 if (step.status === 'leak') {
                     // Drip animation
-                    for(let d=0; d<3; d++) {
+                    for(let d=0; d<2; d++) {
                         svg.append("circle")
                             .attr("cx", x)
-                            .attr("cy", height / 2)
-                            .attr("r", 3)
+                            .attr("cy", height / 2 + 5)
+                            .attr("r", 2.5)
                             .attr("fill", "#ef4444")
                             .attr("opacity", 0)
                             .transition()
-                            .delay(i * 200 + d * 600)
+                            .delay(i * 200 + d * 750)
                             .duration(1500)
                             .on("start", function repeat() {
                                 d3.select(this)
-                                    .attr("cy", height/2)
+                                    .attr("cy", height/2 + 5)
                                     .attr("opacity", 1)
                                     .transition()
                                     .duration(1500)
-                                    .attr("cy", height/2 + 40)
+                                    .attr("cy", height/2 + 50)
                                     .attr("opacity", 0)
                                     .on("end", repeat);
                             });
                     }
                     
+                    // Downward arrow indicator
                     svg.append("path")
-                        .attr("d", `M ${x-5} ${height/2+20} L ${x} ${height/2+30} L ${x+5} ${height/2+20}`)
+                        .attr("d", `M ${x-4} ${height/2+15} L ${x} ${height/2+22} L ${x+4} ${height/2+15}`)
                         .attr("fill", "none")
                         .attr("stroke", "#ef4444")
                         .attr("stroke-width", 2)
                         .attr("opacity", 0)
-                        .transition().delay(i*200 + 400).duration(500).attr("opacity", 0.5);
+                        .transition().delay(i*200 + 400).duration(500).attr("opacity", 0.6);
                 }
 
                 svg.append("text")
                     .attr("x", x)
-                    .attr("y", height / 2 - 30)
+                    .attr("y", height / 2 - 25)
                     .text(step.label)
                     .attr("text-anchor", "middle")
-                    .attr("font-size", "14px")
+                    .attr("font-size", "12px")
                     .attr("font-weight", "800")
                     .attr("fill", "#1e293b")
                     .attr("opacity", 0)
@@ -1025,17 +1047,21 @@
                 .join("text")
                 .attr("x", d => d.x0 < width / 2 ? d.x1 + 12 : d.x0 - 12)
                 .attr("y", (d, i) => {
-                    // Primitive collision avoidance for right-side labels
+                    // Refined collision avoidance
                     let y = (d.y1 + d.y0) / 2;
-                    if (d.x0 > width / 2 && nodes[i-1] && Math.abs(y - (nodes[i-1].y1 + nodes[i-1].y0)/2) < 20) {
-                        return y + 10;
+                    if (d.x0 > width / 2) {
+                        // For right-side nodes, if the gap is too small, nudge
+                        const prev = nodes[i-1];
+                        if (prev && prev.x0 > width / 2 && Math.abs(y - (prev.y1 + prev.y0)/2) < 25) {
+                            return y + 15;
+                        }
                     }
                     return y;
                 })
                 .attr("dy", "0.35em")
                 .attr("text-anchor", d => d.x0 < width / 2 ? "start" : "end")
                 .text(d => d.name)
-                .style("font-size", "13px")
+                .style("font-size", "12px")
                 .style("font-weight", "700")
                 .style("fill", "#0f172a");
         }
