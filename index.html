@@ -113,7 +113,7 @@
 
         /* Hero Section */
         #hero {
-            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
             color: var(--text-light);
             text-align: center;
             border-bottom: none;
@@ -124,6 +124,14 @@
             min-height: 100vh;
             position: relative;
             padding: 0 20px;
+        }
+
+        #hero .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
         }
 
         #hero h1 { 
@@ -149,18 +157,9 @@
             margin-bottom: 1rem; 
         }
 
-        #hero::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-            opacity: 0.1;
-            pointer-events: none;
-        }
-
         .scroll-indicator {
             position: absolute;
-            bottom: 30px;
+            bottom: 40px;
             left: 50%;
             transform: translateX(-50%);
             animation: bounce 2s infinite;
@@ -387,10 +386,12 @@
             <div class="attribution reveal">Research Analysis | Jan 2026</div>
             <h1 class="reveal">The US vs. Canada Tech Wealth Gap</h1>
             <p class="reveal">How two neighboring economies diverged — and the trillion-dollar opportunity hidden in the pipeline.</p>
-            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.5;">Note: All values in USD unless otherwise stated.</div>
-            <div class="scroll-indicator reveal">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13l5 5 5-5m0-7l5 5 5-5"/></svg>
-            </div>
+            <div class="reveal" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.5;">Note: All values in USD unless otherwise stated.</div>
+        </div>
+        <div class="scroll-indicator reveal">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
+            </svg>
         </div>
     </section>
 
@@ -456,15 +457,29 @@
         </div>
     </section>
 
-    <!-- Section 4: The Core Argument -->
-    <section id="argument" class="full-height">
+    <!-- Section 4: The Core Argument / Pipeline -->
+    <section id="argument" class="full-height" style="background: var(--bg-muted);">
         <div class="container">
-            <div style="max-width: 900px; margin: 0 auto; text-align: center;">
-                <h2 class="reveal" style="font-size: clamp(2rem, 5vw, 3rem);">"The #1 systemic failure is the inability to capture equity value as companies scale."</h2>
-                <div id="pipeline-viz" class="reveal" style="margin-top: 5rem;">
-                    <!-- SVG built in JS -->
+            <div style="max-width: 1000px; margin: 0 auto; text-align: center;">
+                <h2 class="reveal" style="font-size: clamp(2rem, 5vw, 2.5rem); letter-spacing: -1px;">The "Leaky Pipeline" of Value Creation</h2>
+                <p class="reveal" style="margin: 1rem auto 3rem; font-size: 1.1rem;">While Canada produces world-class talent and IP, structural barriers force the terminal equity value into foreign jurisdictions.</p>
+                <div class="grid-3 reveal">
+                    <div class="card" style="border-top: 4px solid var(--gold); text-align: left;">
+                        <h4 style="color: var(--text-main);">1. The Talent Drain</h4>
+                        <div class="stat" style="color: var(--red); font-size: 2.5rem;">42%</div>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0;">Brain drain from top universities (e.g. Waterloo) directly to the US tech ecosystem, subsidizing foreign R&D.</p>
+                    </div>
+                    <div class="card" style="border-top: 4px solid var(--gold); text-align: left;">
+                        <h4 style="color: var(--text-main);">2. The Pension Paradox</h4>
+                        <div class="stat" style="color: var(--red); font-size: 2.5rem;">&lt; 10%</div>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0;">Domestic Tech allocation by top Canadian pensions ("Maple 8"). Their minimum cheque size forces them to invest in US VC funds.</p>
+                    </div>
+                    <div class="card" style="border-top: 4px solid var(--gold); text-align: left;">
+                        <h4 style="color: var(--text-main);">3. HQ Relocation</h4>
+                        <div class="stat" style="color: var(--red); font-size: 2.5rem;">48%</div>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0;">Of high-potential Canadian startups relocate HQ to the US (often for QSBS tax advantages), stripping Canada of retained proceeds.</p>
+                    </div>
                 </div>
-                <p class="reveal" style="margin: 2rem auto; font-size: 1.1rem;">While Canada produces world-class talent and startups, the <strong>"leaky pipeline"</strong> drain happens at the scaling and liquidity stages.</p>
             </div>
         </div>
     </section>
@@ -502,9 +517,24 @@
             </div>
 
             <div style="margin-top: 6rem;" class="reveal">
-                <h3>The Fallen</h3>
-                <p>Canada once had anchors that could have matched the global giants. Their decline represents billions in lost national wealth.</p>
-                <div id="fallen-viz" class="viz" style="height: 200px;"></div>
+                <h3 style="text-align: center; margin-bottom: 3rem;">The Liquidity Squeeze: Truncated Champions</h3>
+                <div class="grid-3">
+                    <div class="card" style="background: var(--navy); color: white;">
+                        <h4 style="color: var(--gold);">Nortel Networks (2000)</h4>
+                        <div class="stat" style="color: white; font-size: 2rem;">Peak: $398B</div>
+                        <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 0;">A historic giant that collapsed. Its peak was so massive it eclipses the combined weight of the entire modern Canadian tech sector.</p>
+                    </div>
+                    <div class="card" style="background: var(--navy); color: white;">
+                        <h4 style="color: var(--gold);">BlackBerry (2008)</h4>
+                        <div class="stat" style="color: white; font-size: 2rem;">Peak: $83B</div>
+                        <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 0;">Once controlled 50% of the smartphone market before being disrupted by the iPhone and US software ecosystems.</p>
+                    </div>
+                    <div class="card" style="background: var(--red); color: white;">
+                        <h4 style="color: white;">Slack (2020)</h4>
+                        <div class="stat" style="color: white; font-size: 2rem;">Exit: $27B</div>
+                        <p style="color: rgba(255,255,255,0.8); font-size: 0.9rem; margin-bottom: 0;">Founded in Vancouver, but relocated HQ to San Francisco to scale, ultimately selling to Salesforce. A textbook case of equity leakage.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -691,7 +721,7 @@
                     { name: "Univ R&D ($307B)" },
                     { name: "Workforce ($7.7T)" },
                     { name: "VC ($1.9T)" },
-                    { name: "Scaling Cos" },
+                    { name: "Scale-ups" },
                     { name: "Public Equity ($31T)" },
                     { name: "HH Wealth ($15T)" },
                     { name: "Total Tax ($12.9T)" }
@@ -711,7 +741,7 @@
                     { name: "Univ R&D ($29B)" },
                     { name: "Workforce ($1.1T)" },
                     { name: "VC ($50B)" },
-                    { name: "Scaling Cos" },
+                    { name: "Scale-ups" },
                     { name: "Public Equity ($0.3T)" },
                     { name: "HH Wealth ($0.2T)" },
                     { name: "Total Tax ($0.4T)" }
@@ -740,11 +770,7 @@
                 if (entry.isIntersecting) {
                     entry.target.classList.add('revealed');
                     if (entry.target.id === 'divergence') drawDivergenceCharts();
-                    if (entry.target.id === 'argument') drawPipeline();
-                    if (entry.target.id === 'gap') {
-                        drawBubbles();
-                        drawFallen();
-                    }
+                    if (entry.target.id === 'gap') drawBubbles();
                     if (entry.target.id === 'flow-us') drawSankey('sankey-us', 'us');
                     if (entry.target.id === 'flow-ca') drawSankey('sankey-ca', 'ca');
                     if (entry.target.id === 'per-capita') drawComparisonBars();
@@ -832,99 +858,7 @@
                 .transition().duration(1000).attr("y", d => yW(d.amount)).attr("height", d => height - margin.bottom - yW(d.amount));
         }
 
-        function drawPipeline() {
-            const container = d3.select("#pipeline-viz");
-            if (container.select("svg").size() > 0) return;
-
-            const width = 800;
-            const height = 200;
-            const svg = container.append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", "100%");
-
-            const steps = [
-                { label: "R&D", status: "ok" },
-                { label: "Talent", status: "ok" },
-                { label: "Startups", status: "ok" },
-                { label: "VC", status: "leak" },
-                { label: "Scaling", status: "leak" },
-                { label: "Liquidity", status: "leak" },
-                { label: "Wealth", status: "leak" }
-            ];
-
-            const pipeY = height / 2 - 5;
-            const pipeHeight = 10;
-
-            steps.forEach((step, i) => {
-                const x = 50 + i * (width - 100) / (steps.length - 1);
-                
-                // Draw Pipe Segment
-                if (i < steps.length - 1) {
-                    const nextX = 50 + (i + 1) * (width - 100) / (steps.length - 1);
-                    svg.append("rect")
-                        .attr("x", x)
-                        .attr("y", pipeY)
-                        .attr("width", 0)
-                        .attr("height", pipeHeight)
-                        .attr("fill", "#e2e8f0")
-                        .transition().delay(i * 200).duration(500)
-                        .attr("width", nextX - x);
-                }
-
-                // Draw Junctions
-                const junction = svg.append("circle")
-                    .attr("cx", x)
-                    .attr("cy", height / 2)
-                    .attr("r", 0)
-                    .attr("fill", step.status === 'ok' ? "#22c55e" : "#ef4444")
-                    .style("filter", "drop-shadow(0 0 5px " + (step.status === 'ok' ? "#22c55e" : "#ef4444") + ")");
-                
-                junction.transition().delay(i * 200).duration(600).ease(d3.easeBackOut).attr("r", 8);
-
-                if (step.status === 'leak') {
-                    // Drip animation
-                    for(let d=0; d<2; d++) {
-                        svg.append("circle")
-                            .attr("cx", x)
-                            .attr("cy", height / 2 + 5)
-                            .attr("r", 2.5)
-                            .attr("fill", "#ef4444")
-                            .attr("opacity", 0)
-                            .transition()
-                            .delay(i * 200 + d * 750)
-                            .duration(1500)
-                            .on("start", function repeat() {
-                                d3.select(this)
-                                    .attr("cy", height/2 + 5)
-                                    .attr("opacity", 1)
-                                    .transition()
-                                    .duration(1500)
-                                    .attr("cy", height/2 + 50)
-                                    .attr("opacity", 0)
-                                    .on("end", repeat);
-                            });
-                    }
-                    
-                    // Downward arrow indicator
-                    svg.append("path")
-                        .attr("d", `M ${x-4} ${height/2+15} L ${x} ${height/2+22} L ${x+4} ${height/2+15}`)
-                        .attr("fill", "none")
-                        .attr("stroke", "#ef4444")
-                        .attr("stroke-width", 2)
-                        .attr("opacity", 0)
-                        .transition().delay(i*200 + 400).duration(500).attr("opacity", 0.6);
-                }
-
-                svg.append("text")
-                    .attr("x", x)
-                    .attr("y", height / 2 - 25)
-                    .text(step.label)
-                    .attr("text-anchor", "middle")
-                    .attr("font-size", "12px")
-                    .attr("font-weight", "800")
-                    .attr("fill", "#1e293b")
-                    .attr("opacity", 0)
-                    .transition().delay(i * 200).duration(500).attr("opacity", 1);
-            });
-        }
+        // Pipeline and Fallen visualizations have been removed in V2 in favor of HTML layout
 
         function drawBubbles() {
             const container = d3.select("#bubble-viz");
@@ -955,49 +889,6 @@
                 .transition().duration(1000).delay(500).attr("r", rScale(caTotal));
             caG.append("text").attr("y", 20).attr("text-anchor", "middle")
                 .text("Canada: $284B").attr("font-size", "12px").attr("font-weight", "700");
-        }
-
-        function drawFallen() {
-            const container = d3.select("#fallen-viz");
-            if (container.select("svg").size() > 0) return;
-
-            const width = container.node().clientWidth;
-            const height = 250;
-            const margin = { left: 80, right: 80 };
-            const svg = container.append("svg").attr("width", width).attr("height", height);
-
-            const xScale = d3.scaleLinear().domain([1995, 2025]).range([margin.left, width - margin.right]);
-            const yScale = d3.scaleSqrt().domain([0, 400]).range([0, 70]);
-
-            svg.append("line").attr("x1", margin.left).attr("y1", height - 50).attr("x2", width - margin.right).attr("y2", height - 50).attr("stroke", "#eee").attr("stroke-width", 2);
-
-            data.fallen.forEach((d, i) => {
-                const g = svg.append("g").attr("transform", `translate(${xScale(d.year)}, ${height - 50})`);
-                
-                const circle = g.append("circle")
-                    .attr("r", 0)
-                    .attr("fill", "var(--red)")
-                    .attr("opacity", 0.4)
-                    .on("mouseover", (e) => showTooltip(e, `<strong>${d.name}</strong><br>Peak Cap: $${d.peak}B<br>${d.event}`))
-                    .on("mouseout", hideTooltip);
-                
-                circle.transition().delay(i * 300).duration(1200).ease(d3.easeElasticOut).attr("r", yScale(d.peak));
-                
-                // Pulsing effect
-                function pulse() {
-                    circle.transition()
-                        .duration(2000)
-                        .attr("opacity", 0.2)
-                        .transition()
-                        .duration(2000)
-                        .attr("opacity", 0.4)
-                        .on("end", pulse);
-                }
-                pulse();
-                
-                g.append("text").attr("y", -yScale(d.peak) - 20).attr("text-anchor", "middle").attr("font-size", "14px").attr("font-weight", "800").text(d.name);
-                g.append("text").attr("y", 20).attr("text-anchor", "middle").attr("font-size", "11px").attr("fill", "#666").text(`${d.year} Peak`);
-            });
         }
 
         function drawSankey(id, type) {
@@ -1047,15 +938,11 @@
                 .join("text")
                 .attr("x", d => d.x0 < width / 2 ? d.x1 + 12 : d.x0 - 12)
                 .attr("y", (d, i) => {
-                    // Refined collision avoidance
                     let y = (d.y1 + d.y0) / 2;
-                    if (d.x0 > width / 2) {
-                        // For right-side nodes, if the gap is too small, nudge
-                        const prev = nodes[i-1];
-                        if (prev && prev.x0 > width / 2 && Math.abs(y - (prev.y1 + prev.y0)/2) < 25) {
-                            return y + 15;
-                        }
-                    }
+                    // Manual override strictly enforcing zero-overlap on right labels
+                    if (d.name.includes("Public Equity")) return y - 18;
+                    if (d.name.includes("HH Wealth")) return y;
+                    if (d.name.includes("Total Tax")) return y + 18;
                     return y;
                 })
                 .attr("dy", "0.35em")
